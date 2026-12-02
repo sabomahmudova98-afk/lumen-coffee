@@ -62,7 +62,7 @@ label{font-size:14px;font-weight:600;display:grid;gap:4px}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cats=['Coffee','Tea','Desserts','Breakfast'];
-let repo='',token='',sha='',data=null;
+let repo='',token='',sha='',data=null;const BR='gh-pages';
 const store={get:k=>{try{return sessionStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch{}},del:k=>{try{sessionStorage.removeItem(k)}catch{}}};
 const enc=s=>btoa(unescape(encodeURIComponent(s)));
 const dec=b=>decodeURIComponent(escape(atob(b.replace(/\n/g,''))));
@@ -74,7 +74,7 @@ if(h){const p=location.pathname.split('/').filter(Boolean);$('#repo').value=h[1]
 if(store.get('repo'))$('#repo').value=store.get('repo');
 
 async function load(){
- const r=await api('/contents/data.json');
+ const r=await api('/contents/data.json?ref='+BR);
  if(r.status===401)throw new Error('That token was not accepted.');
  if(r.status===404)throw new Error('Repository or data.json not found, or the token has no access to it.');
  if(!r.ok)throw new Error('GitHub answered '+r.status+'.');
@@ -100,7 +100,7 @@ $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();repo=$('#
  try{await load();store.set('repo',repo);store.set('token',token);$('#loginMsg').textContent=''}catch(err){$('#loginMsg').textContent=err.message}});
 $('#logout').addEventListener('click',()=>{store.del('token');location.reload()});
 $('#save').addEventListener('click',async()=>{const b=$('#save');b.disabled=true;$('#status').textContent='Publishing…';
- try{const r=await api('/contents/data.json',{method:'PUT',body:JSON.stringify({message:'Update site content from admin panel',content:enc(JSON.stringify(data,null,2)+'\n'),sha})});
+ try{const r=await api('/contents/data.json',{method:'PUT',body:JSON.stringify({message:'Update site content from admin panel',content:enc(JSON.stringify(data,null,2)+'\n'),sha,branch:BR})});
   if(r.status===409)throw new Error('Someone else changed the content. Reload the page and try again.');
   if(!r.ok)throw new Error('GitHub answered '+r.status+'. Check that the token can write to this repository.');
   sha=(await r.json()).content.sha;$('#status').textContent='Published! The live site updates in about a minute.'}
