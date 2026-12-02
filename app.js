@@ -21,7 +21,7 @@ function renderNews(news){
 function renderInfo(i){
  const set=(s,v)=>{if(v)$(s).textContent=v};
  set('#tag',i.tagline);set('#intro',i.intro);set('#addr',i.address);set('#hours',i.hours);set('#phone',i.phone);
- if(typeof i.agentUrl==='string'&&i.agentUrl.startsWith('https://'))['#bookNav','#bookHero','#bookVisit'].forEach(s=>{const a=$(s);a.href=i.agentUrl;a.target='_blank';a.rel='noopener';a.style.display=''});
+ if(typeof i.agentUrl==='string'&&i.agentUrl.startsWith('https://'))['#bookNav','#bookVisit'].forEach(s=>{const a=$(s);if(!a)return;a.href=i.agentUrl;a.target='_blank';a.rel='noopener';a.style.display=''});
 }
 fetch('data.json?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
  menu=d.menu||[];renderMenu();renderNews(d.news||[]);renderInfo(d.info||{});

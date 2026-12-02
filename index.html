@@ -50,11 +50,11 @@ textarea{min-height:80px}label{font-size:14px;font-weight:600;display:grid;gap:4
 @media(max-width:760px){.hero{grid-template-columns:1fr}.row{grid-template-columns:1fr 1fr}.row .wide{grid-column:1/-1}}
 @media(prefers-reduced-motion:no-preference){.steam path{animation:rise 4s ease-in-out infinite}.steam path:nth-child(2){animation-delay:1.3s}.steam path:nth-child(3){animation-delay:2.6s}@keyframes rise{0%{opacity:0;transform:translateY(14px)}40%{opacity:.85}100%{opacity:0;transform:translateY(-26px)}}}
 
-.ai-fab{position:fixed;left:20px;bottom:20px;z-index:50;display:flex;align-items:flex-end;gap:10px}
+.ai-fab{position:fixed;right:20px;bottom:20px;z-index:50;display:flex;flex-direction:row-reverse;align-items:flex-end;gap:10px}
 .ai-fab a.ai-btn{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 20px 8px 8px;border-radius:999px;background:var(--esp);color:#f4e9df;text-decoration:none;font:700 15px Manrope,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.28);border:2px solid var(--tq)}
 .ai-fab a.ai-btn:hover{background:#3a2419}.ai-fab a.ai-btn:focus-visible{outline:3px solid var(--sf);outline-offset:3px}
 .ai-fab .ai-ava{width:42px;height:42px;border-radius:50%;background:var(--tq);display:grid;place-items:center;flex:none}
-.ai-fab .ai-tip{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 14px;font-size:14px;max-width:220px;box-shadow:0 6px 18px rgba(0,0,0,.15);margin-bottom:48px}
+.ai-fab .ai-tip{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:10px 14px;font-size:14px;max-width:220px;box-shadow:0 6px 18px rgba(0,0,0,.15);margin-bottom:48px}
 .ai-fab .ai-tip button{background:none;border:0;color:var(--mut);cursor:pointer;font-size:16px;margin-left:6px;padding:0 4px}
 @media(max-width:600px){.ai-fab .ai-tip{display:none}.ai-fab a.ai-btn span.t{display:none}.ai-fab a.ai-btn{padding:7px}}
 @media(prefers-reduced-motion:no-preference){.ai-fab{animation:fabin .5s ease-out .8s both}@keyframes fabin{from{opacity:0;transform:translateY(16px)}}}
@@ -78,7 +78,7 @@ textarea{min-height:80px}label{font-size:14px;font-weight:600;display:grid;gap:4
  <div>
   <h1 id="tag">Slow coffee under a turquoise arch</h1>
   <p id="intro">Specialty coffee, Uzbek green tea and fresh pastries in the heart of Tashkent. Roasted in small batches, poured with care.</p>
-  <p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#menu">See the menu</a><a class="btn alt" id="bookHero" href="#visit">Book with our AI assistant</a></p>
+  <p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#menu">See the menu</a></p>
  </div>
  <div class="fig" role="img" aria-label="Illustration of a latte cup in front of a turquoise tiled arch">
   <svg viewBox="0 0 520 400" preserveAspectRatio="xMidYMid meet">
