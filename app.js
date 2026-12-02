@@ -27,3 +27,4 @@ fetch('data.json?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).the
  menu=d.menu||[];renderMenu();renderNews(d.news||[]);renderInfo(d.info||{});
 }).catch(()=>{$('#menuGrid').innerHTML='<p class="empty">The menu can’t be loaded right now. Please refresh.</p>';$('#newsList').innerHTML=''});
 }
+{const x=document.getElementById('aiTipX');if(x)x.addEventListener('click',()=>{document.getElementById('aiTip').remove()});}
