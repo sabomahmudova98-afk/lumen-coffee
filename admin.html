@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lumen Coffee Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f4,#1a0f0b);--ink:light-dark(#24150f,#f4e9df);--mut:light-dark(#6d5a50,#bba597);--card:light-dark(#fff,#26170f);--line:light-dark(#eadfd5,#3a271d);--esp:#24150f;--tq:#1fa3a0;--sf:#f2b33d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.1;margin:0 0 .5em}h1{font-size:clamp(28px,4vw,40px)}h3{font-size:18px}
+header{background:var(--esp);color:#f4e9df;padding:16px max(5vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header a{color:var(--sf)}
+main{max-width:1100px;margin:auto;padding:28px max(5vw,16px)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:20px}
+.row{display:grid;grid-template-columns:1.2fr 2fr .8fr 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row.n{grid-template-columns:1.2fr 2fr .8fr auto}
+input,textarea,select{font:16px Manrope;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;min-height:44px}
+label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;border:0;font:700 16px Manrope;cursor:pointer;background:var(--sf);color:var(--esp)}
+.btn.alt{background:transparent;color:inherit;border:2px solid currentColor}.btn.tq{background:var(--tq);color:#fff}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
+.note{color:var(--mut);font-size:14px}.msg{font-weight:700;color:var(--tq);min-height:24px}
+.bar{position:sticky;bottom:0;background:var(--esp);color:#f4e9df;padding:12px max(5vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+@media(max-width:700px){.row,.row.n{grid-template-columns:1fr 1fr}.row .w{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><b style="font-family:Unbounded">Lumen Coffee · Admin</b><a href="./">← View site</a></header>
+<main>
+ <section id="login" class="panel">
+  <h1>Sign in</h1>
+  <p class="note">This admin panel saves changes straight to the site's GitHub repository. Sign in with a GitHub access token that can write to this repository (Settings → Developer settings → Fine-grained tokens → Contents: Read and write). The token stays in this browser tab only.</p>
+  <form class="form" id="loginForm">
+   <label>Repository (owner/name)<input id="repo" placeholder="yourname/lumen-coffee" required></label>
+   <label>Access token<input id="token" type="password" autocomplete="off" required></label>
+   <button class="btn tq" type="submit">Sign in</button>
+  </form>
+  <p class="msg" id="loginMsg"></p>
+ </section>
+
+ <div id="editor" hidden>
+  <section class="panel"><h3>Site details</h3>
+   <div class="form" id="info">
+    <label>Headline<input data-k="tagline"></label><label>Intro<input data-k="intro"></label>
+    <label>Address<input data-k="address"></label><label>Hours<input data-k="hours"></label>
+    <label>Phone<input data-k="phone"></label><label>AI agent link<input data-k="agentUrl"></label>
+   </div></section>
+  <section class="panel"><h3>Menu items</h3><div id="menu"></div>
+   <p><button class="btn alt" id="addItem" type="button">+ Add item</button></p></section>
+  <section class="panel"><h3>News posts</h3><div id="news"></div>
+   <p><button class="btn alt" id="addPost" type="button">+ Add post</button></p></section>
+ </div>
+</main>
+<div class="bar" id="bar" hidden><span id="status">No unsaved changes.</span><span style="display:flex;gap:10px"><button class="btn alt" id="logout" type="button">Sign out</button><button class="btn" id="save" type="button">Publish changes</button></span></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cats=['Coffee','Tea','Desserts','Breakfast'];
+let repo='',token='',sha='',data=null;
+const store={get:k=>{try{return sessionStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch{}},del:k=>{try{sessionStorage.removeItem(k)}catch{}}};
+const enc=s=>btoa(unescape(encodeURIComponent(s)));
+const dec=b=>decodeURIComponent(escape(atob(b.replace(/\n/g,''))));
+const api=(path,opt={})=>fetch('https://api.github.com/repos/'+repo+path,{...opt,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json',...(opt.headers||{})}});
+
+// Guess the repository from a github.io address: owner.github.io/repo/
+const h=location.hostname.match(/^([^.]+)\.github\.io$/i);
+if(h){const p=location.pathname.split('/').filter(Boolean);$('#repo').value=h[1]+'/'+(p[0]&&p[0]!=='admin.html'?p[0]:h[1]+'.github.io')}
+if(store.get('repo'))$('#repo').value=store.get('repo');
+
+async function load(){
+ const r=await api('/contents/data.json');
+ if(r.status===401)throw new Error('That token was not accepted.');
+ if(r.status===404)throw new Error('Repository or data.json not found, or the token has no access to it.');
+ if(!r.ok)throw new Error('GitHub answered '+r.status+'.');
+ const j=await r.json();sha=j.sha;data=JSON.parse(dec(j.content));
+ data.info=data.info||{};data.menu=data.menu||[];data.news=data.news||[];
+ render();$('#login').hidden=true;$('#editor').hidden=false;$('#bar').hidden=false;
+}
+function render(){
+ for(const el of document.querySelectorAll('#info [data-k]'))el.value=data.info[el.dataset.k]||'';
+ $('#menu').innerHTML=data.menu.map((m,i)=>`<div class="row" data-i="${i}"><input aria-label="Name" data-k="name" value="${esc(m.name)}"><input class="w" aria-label="Description" data-k="desc" value="${esc(m.desc)}"><input aria-label="Price" data-k="price" type="number" step="1000" value="${esc(m.price)}"><select aria-label="Category" data-k="cat">${cats.map(c=>`<option ${c===m.cat?'selected':''}>${c}</option>`).join('')}</select><button class="btn alt" data-del type="button">Delete</button></div>`).join('')||'<p class="note">No items.</p>';
+ $('#news').innerHTML=data.news.map((n,i)=>`<div class="row n" data-i="${i}"><input aria-label="Title" data-k="title" value="${esc(n.title)}"><input class="w" aria-label="Text" data-k="body" value="${esc(n.body)}"><input aria-label="Date" data-k="date" type="date" value="${esc(n.date)}"><button class="btn alt" data-del type="button">Delete</button></div>`).join('')||'<p class="note">No posts.</p>';
+}
+const dirty=()=>{$('#status').textContent='You have unsaved changes.'};
+$('#info').addEventListener('input',e=>{const k=e.target.dataset.k;if(k){data.info[k]=e.target.value;dirty()}});
+for(const [box,key] of [['#menu','menu'],['#news','news']]){
+ $(box).addEventListener('input',e=>{const r=e.target.closest('.row'),k=e.target.dataset.k;if(!r||!k)return;data[key][r.dataset.i][k]=k==='price'?Number(e.target.value):e.target.value;dirty()});
+ $(box).addEventListener('click',e=>{if(!e.target.matches('[data-del]'))return;data[key].splice(e.target.closest('.row').dataset.i,1);render();dirty()});
+}
+$('#addItem').addEventListener('click',()=>{data.menu.push({name:'New item',desc:'',price:0,cat:'Coffee'});render();dirty();$('#menu .row:last-child input').focus()});
+$('#addPost').addEventListener('click',()=>{data.news.unshift({title:'New post',body:'',date:new Date().toISOString().slice(0,10)});render();dirty();$('#news .row input').focus()});
+
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();repo=$('#repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,'');token=$('#token').value.trim();$('#loginMsg').textContent='Signing in…';
+ try{await load();store.set('repo',repo);store.set('token',token);$('#loginMsg').textContent=''}catch(err){$('#loginMsg').textContent=err.message}});
+$('#logout').addEventListener('click',()=>{store.del('token');location.reload()});
+$('#save').addEventListener('click',async()=>{const b=$('#save');b.disabled=true;$('#status').textContent='Publishing…';
+ try{const r=await api('/contents/data.json',{method:'PUT',body:JSON.stringify({message:'Update site content from admin panel',content:enc(JSON.stringify(data,null,2)+'\n'),sha})});
+  if(r.status===409)throw new Error('Someone else changed the content. Reload the page and try again.');
+  if(!r.ok)throw new Error('GitHub answered '+r.status+'. Check that the token can write to this repository.');
+  sha=(await r.json()).content.sha;$('#status').textContent='Published! The live site updates in about a minute.'}
+ catch(err){$('#status').textContent=err.message}finally{b.disabled=false}});
+
+if(store.get('token')&&store.get('repo')){repo=store.get('repo');token=store.get('token');load().catch(()=>store.del('token'))}
+}
+</script>
+</body>
+</html>

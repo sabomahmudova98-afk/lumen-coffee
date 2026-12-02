@@ -1,0 +1,27 @@
+{
+  "info": {
+    "tagline": "Slow coffee under a turquoise arch",
+    "intro": "Specialty coffee, Uzbek green tea and fresh pastries in the heart of Tashkent. Roasted in small batches, poured with care.",
+    "address": "Amir Temur Street 15, Tashkent",
+    "hours": "Every day 08:00 – 23:00",
+    "phone": "+998 90 123 45 67",
+    "agentUrl": "https://claude.ai/artifact/FiN3MHJnmSNRgzAFh7srsp"
+  },
+  "menu": [
+    {"name": "Lumen Latte", "desc": "Double espresso, silky milk, a hint of honey from Fergana.", "price": 32000, "cat": "Coffee"},
+    {"name": "Flat White", "desc": "Ristretto shots with velvety microfoam.", "price": 30000, "cat": "Coffee"},
+    {"name": "Cardamom Cappuccino", "desc": "Classic cappuccino dusted with ground cardamom.", "price": 31000, "cat": "Coffee"},
+    {"name": "Iced Saffron Raf", "desc": "Cold raf with saffron syrup and vanilla cream.", "price": 36000, "cat": "Coffee"},
+    {"name": "Kok Choy Pot", "desc": "Uzbek green tea served in a traditional choynak for two.", "price": 18000, "cat": "Tea"},
+    {"name": "Lemon & Mint Tea", "desc": "Black tea with fresh lemon, mint and honey.", "price": 22000, "cat": "Tea"},
+    {"name": "Pistachio Cheesecake", "desc": "Creamy baked cheesecake with roasted pistachio crust.", "price": 38000, "cat": "Desserts"},
+    {"name": "Chak-chak Bites", "desc": "Honey-glazed dough bites with walnuts.", "price": 24000, "cat": "Desserts"},
+    {"name": "Butter Croissant", "desc": "Flaky, baked every morning in-house.", "price": 20000, "cat": "Breakfast"},
+    {"name": "Shakshuka Skillet", "desc": "Eggs in spiced tomato sauce with warm non bread.", "price": 45000, "cat": "Breakfast"}
+  ],
+  "news": [
+    {"title": "Book a table with AI", "body": "Our AI assistant now takes reservations 24/7 and sends you a confirmation email instantly.", "date": "2026-12-01"},
+    {"title": "New: Iced Saffron Raf", "body": "Our winter-to-spring special is here: saffron syrup, vanilla cream and cold espresso.", "date": "2026-11-28"},
+    {"title": "Latte art evenings", "body": "Every Friday at 19:00 our baristas teach a free latte art class. Seats are limited.", "date": "2026-11-20"}
+  ]
+}
